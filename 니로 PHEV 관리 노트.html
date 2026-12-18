@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>니로 PHEV 관리 노트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f4;--card:#fff;--ink:#14212b;--sub:#5d6e7a;--line:#d9e1e6;--ev:#0a8f7a;--warn:#c77a00;--bad:#c93a3a;--ok:#2f7d4f;--chip:#e3eaee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f171d;--card:#18232b;--ink:#e8eef2;--sub:#93a4af;--line:#2a3943;--ev:#35c4ab;--warn:#e8a43a;--bad:#ef6a6a;--ok:#5ec487;--chip:#223039;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f171d;--card:#18232b;--ink:#e8eef2;--sub:#93a4af;--line:#2a3943;--ev:#35c4ab;--warn:#e8a43a;--bad:#ef6a6a;--ok:#5ec487;--chip:#223039;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;max-width:560px;margin-inline:auto;padding:14px 14px 80px}
+h1{font-size:18px;margin:4px 0 2px}
+.sub{color:var(--sub);font-size:13px}
+.odo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.odo label{font-size:12px;color:var(--sub)}
+.digits{display:flex;gap:4px;margin-top:6px;align-items:center}
+.digits input{flex:1;font:700 30px/1 ui-monospace,Menlo,monospace;letter-spacing:2px;background:#0d1a21;color:#7ff0d8;border:0;border-radius:8px;padding:12px 10px;width:100%;min-width:0}
+.digits span{font-weight:700;color:var(--sub)}
+.tabs{display:flex;gap:6px;margin:10px 0}
+.tabs button{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:600 14px inherit;font-family:inherit}
+.tabs button.on{background:var(--ev);border-color:var(--ev);color:#fff}
+.item{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:12px;padding:12px;margin:8px 0}
+.item.bad{border-left-color:var(--bad)}.item.unk{border-left-color:var(--warn)}.item.soon{border-left-color:var(--warn)}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.name{font-weight:700}
+.badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--chip);white-space:nowrap}
+.bad .badge{background:var(--bad);color:#fff}.unk .badge,.soon .badge{background:var(--warn);color:#fff}.ok .badge{color:var(--ok)}
+.note{font-size:12.5px;color:var(--sub);margin:4px 0 8px}
+.meta{font-size:13px;color:var(--sub)}
+button.act{margin-top:8px;padding:8px 12px;border-radius:8px;border:1px solid var(--ev);background:transparent;color:var(--ev);font:600 13px inherit;font-family:inherit}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.box h2{font-size:15px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f{display:flex;flex-direction:column;font-size:12px;color:var(--sub);gap:3px}
+.f input,.f select{font:15px inherit;font-family:inherit;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-width:0}
+.go{width:100%;margin-top:10px;padding:12px;border:0;border-radius:10px;background:var(--ev);color:#fff;font:700 15px inherit;font-family:inherit}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:12px;color:var(--sub)}
+.log{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.log:first-child{border-top:0}
+.x{background:none;border:0;color:var(--sub);font-size:18px;padding:0 4px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:min(92vw,420px);padding:16px}
+dialog::backdrop{background:#0008}
+.tip{font-size:13px;background:var(--chip);border-radius:10px;padding:10px;margin:10px 0}
+.hide{display:none}
+:root{--bg:#e6f6ef;--card:#fff;--ink:#3a3552;--sub:#7a7396;--line:#cdeadf;--ev:#ff7d9b;--warn:#ffa41b;--bad:#ff5c6c;--ok:#2fb47c;--chip:#d3f0e3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1830;--card:#262244;--ink:#f1ecff;--sub:#aaa2cf;--line:#3b3664;--ev:#ff8fab;--warn:#ffb94d;--bad:#ff7684;--ok:#5fd6a0;--chip:#332e5a}}
+h1,h2,.name,.gh,.stat b,.badge,.tabs button,.go,.act{font-family:"Jua","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-weight:400}
+h1{font-size:25px;letter-spacing:-.5px}
+.odo,.box,.stat{border:2px solid var(--line);border-radius:22px;box-shadow:0 4px 0 var(--line)}
+.digits input{border-radius:14px;background:#2b2347;color:#9ff5d4}
+.tabs button{border-radius:99px;border:2px solid var(--line);font-size:16px;padding:10px}
+.tabs button.on{color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.item{border:2px solid var(--line);border-radius:22px;box-shadow:0 4px 0 var(--line);padding:14px;margin:10px 0}
+.item.bad{border-color:var(--bad);box-shadow:0 4px 0 var(--bad)}
+.item.unk,.item.soon{border-color:var(--warn);box-shadow:0 4px 0 var(--warn)}
+.name{font-size:16px;display:flex;align-items:center}
+.ic{font-size:21px;margin-right:8px;background:var(--chip);border-radius:50%;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.gh{font-size:20px;line-height:1.2;margin:22px 4px 4px}
+.badge{padding:3px 11px;font-size:13px}
+.ok .badge{background:var(--chip);color:var(--ok)}
+button.act{border-radius:99px;border:2px solid var(--ev);padding:6px 16px;font-size:14px}
+.go{border-radius:99px;box-shadow:0 4px 0 rgba(0,0,0,.18);font-size:16px}
+.f input,.f select{border-radius:12px}
+.tip{border-radius:16px}
+dialog{border-radius:24px}
+.pg{height:9px;border-radius:99px;background:var(--chip);overflow:hidden;margin:10px 0 6px}
+.pg i{display:block;height:100%;background:var(--ev);border-radius:99px}
+</style>
+</head>
+<body>
+<h1>🚗💚 니로 PHEV 관리 노트</h1>
+<div class="sub">2017년 1월식 · 중고 인수 96,500km</div>
+
+<div class="odo">
+  <label for="km">현재 주행거리 (계기판 숫자 바뀌면 여기 수정)</label>
+  <div class="digits"><input id="km" inputmode="numeric" value="96500"><span>km</span></div>
+</div>
+
+<div class="tabs">
+  <button id="t1" class="on">정비 주기</button>
+  <button id="t2">주유·충전</button>
+</div>
+
+<section id="p1">
+  <div id="contracts"></div>
+  <div class="tip">이력을 모르는 항목은 <b>주황색</b>으로 떠요. 정비소 기록이 있으면 그 날짜·km로, 없으면 이번에 점검받고 입력하세요.</div>
+  <div id="items"></div>
+  <div class="box"><h2>꼭 확인할 것</h2>
+    <div class="meta">· 고전압 배터리 보증은 보통 10년/20만km라 2027년 1월경 끝나요. 남은 기간·진단은 기아 서비스센터에서 확인하세요.<br>· 12V 보조배터리는 9년차라면 교체 이력부터 확인하세요.<br>· 리콜 대상 여부는 기아 홈페이지에서 차대번호로 조회됩니다.</div>
+  </div>
+</section>
+
+<section id="p2" class="hide">
+  <div class="stats" id="stats"></div>
+  <div class="box">
+    <h2>기록 추가</h2>
+    <div class="grid">
+      <label class="f">종류<select id="ftype"><option value="g">주유</option><option value="e">충전</option></select></label>
+      <label class="f">날짜<input type="date" id="fdate"></label>
+      <label class="f">계기판 km<input id="fkm" inputmode="numeric"></label>
+      <label class="f"><span id="qlabel">주유량 (L)</span><input id="fq" inputmode="decimal"></label>
+      <label class="f">총 금액 (원)<input id="fcost" inputmode="numeric"></label>
+      <label class="f" id="fullw">가득 주유<select id="ffull"><option value="1">예</option><option value="0">아니오</option></select></label>
+    </div>
+    <button class="go" id="fadd">기록 저장</button>
+  </div>
+  <div class="box"><h2>기록</h2><div id="flog"></div></div>
+  <div class="sub">연비는 가득 주유한 두 시점 사이 거리 ÷ 넣은 휘발유로 계산해요. 충전해서 전기로 탄 거리도 포함돼 PHEV는 수치가 높게 나와요.</div>
+</section>
+
+<dialog id="dlg">
+  <h2 id="dtitle" style="font-size:16px;margin:0 0 10px"></h2>
+  <div class="grid">
+    <label class="f">날짜<input type="date" id="ddate"></label>
+    <label class="f">주행거리 km<input id="dkm" inputmode="numeric"></label>
+    <label class="f">비용 (원)<input id="dcost" inputmode="numeric"></label>
+    <label class="f">메모<input id="dmemo" placeholder="정비소 등"></label>
+  </div>
+  <button class="go" id="dsave">저장</button>
+  <button class="go" id="dcancel" style="background:var(--chip);color:var(--ink)">취소</button>
+</dialog>
+
+<script>
+var ITEMS=[
+{id:'oil',n:'엔진오일 + 오일필터',km:10000,mo:12,t:'내가 정한 주기: 1만km 또는 1년 중 먼저. (제조사 매뉴얼은 15,000km 또는 1년)'},
+{id:'cabin',n:'에어컨(캐빈) 필터',km:15000,mo:12,t:'실내 공기 필터. 가장 싸고 효과 큰 항목.'},
+{id:'air',n:'엔진 에어클리너 필터',km:30000,mo:24,t:'먼지 많이 타면 더 자주.'},
+{id:'bf',n:'브레이크액',km:40000,mo:24,t:'수분이 차면 성능이 떨어져서 기간 기준으로 교환.'},
+{id:'cool',n:'엔진 냉각수 · 전장 냉각수 점검',km:40000,mo:24,t:'이력을 모르면 상태 점검부터. 하이브리드 전장계 냉각도 함께 봐달라고 하세요.'},
+{id:'dct',n:'변속기(6단 DCT) 오일',km:60000,mo:48,t:'매뉴얼은 무교환 쪽이지만 중고차는 권장 교환으로 잡았어요.'},
+{id:'brkF',n:'앞 브레이크 패드·디스크 점검',km:20000,mo:12,t:'이번에 안 바꿨어요. 정비소에 앞쪽 잔량도 봐달라고 하세요.'},
+{id:'brkR',n:'뒤 브레이크 패드·커버·디스크',km:20000,mo:12,t:'11/9 양쪽 교체(업체 부담). 회생제동 덕에 오래 가요.'},
+{id:'rot',n:'타이어 위치 교환',km:10000,mo:0,t:'앞뒤 마모 균형. 교체는 마모 한계 또는 제조 5~6년.'},
+{id:'tire',n:'타이어 상태 점검',km:10000,mo:6,t:'11/9 점검: 더 타도 된다는 소견. 생산 주차(DOT 4자리)도 같이 확인하세요.'},
+{id:'bat',n:'12V 보조배터리',km:60000,mo:48,t:'하이브리드 계통 시동을 책임져요. 방전되면 시동이 안 걸릴 수 있어요.'},
+{id:'hv',n:'고전압 배터리 진단·냉각 흡기구 청소',km:20000,mo:12,t:'서비스센터 진단. 후석 쪽 흡기구와 필터에 먼지가 쌓이면 냉각이 나빠져요.'},
+{id:'belt',n:'구동벨트 점검',km:60000,mo:48,t:'갈라짐·소음 점검.'},
+{id:'wip',n:'와이퍼 고무',km:0,mo:12,t:'줄 생기면 바로 교체.'},
+{id:'spark',n:'점화플러그',km:160000,mo:0,t:'이리듐 타입 기준.'}
+];
+var ORDER=['brkF','brkR','bf','tire','rot','oil','hv','bat','cool','dct','belt','air','cabin','wip','spark'];
+var GR={};ORDER.forEach(function(id,i){GR[id]=i<5?'🛟 안전 먼저':i<10?'💚 엔진·전기 핵심':'🧽 소모품·기타'});
+var ICON={brkF:'🛑',brkR:'🛑',bf:'💧',tire:'🛞',rot:'🔄',oil:'🛢️',hv:'🔋',bat:'⚡',cool:'🧊',dct:'⚙️',belt:'🪢',air:'💨',cabin:'🌸',wip:'🌧️',spark:'✨'};
+ITEMS.sort(function(a,b){return ORDER.indexOf(a.id)-ORDER.indexOf(b.id)});
+var D1='2026-11-09',K1=97292;
+var S={km:K1,svc:{oil:{km:K1,date:D1},wip:{km:K1,date:D1},brkR:{km:K1,date:D1},tire:{km:K1,date:D1}},
+hist:[{id:'oil',km:K1,date:D1,cost:70000,memo:'스카이오토'},{id:'wip',km:K1,date:D1,cost:40000,memo:'앞 와이퍼'},{id:'brkR',km:K1,date:D1,cost:0,memo:'업체 부담'},{id:'tire',km:K1,date:D1,cost:0,memo:'더 타도 됨'}],
+fuel:[{t:'g',d:'2026-11-05',km:0,q:38,c:71000,full:true}]};
+function load(){try{var r=localStorage.getItem('niro-v1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}}
+function save(){try{localStorage.setItem('niro-v1',JSON.stringify(S))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function won(n){return Math.round(n).toLocaleString('ko-KR')+'원'}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function nf(n){return Number(n).toLocaleString('ko-KR')}
+
+function status(it){
+  var s=S.svc[it.id];
+  if(!s)return{k:'unk',score:-1,label:'이력 불명',lines:['마지막 교체: 기록 없음','권장 주기: '+cycle(it)]};
+  var rk=it.km?(s.km+it.km-S.km):null, rd=null, due='';
+  if(it.mo){var d=new Date(s.date);d.setMonth(d.getMonth()+it.mo);rd=Math.round((d-new Date())/864e5);due=d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()}
+  var bad=(rk!==null&&rk<0)||(rd!==null&&rd<0), soon=(rk!==null&&rk<1500)||(rd!==null&&rd<45);
+  var lines=['마지막: '+s.date+' · '+nf(s.km)+'km'];
+  var nx=[];if(rk!==null)nx.push(nf(s.km+it.km)+'km');if(rd!==null)nx.push(due);
+  lines.push('다음: '+nx.join(' 또는 먼저 오는 쪽'));
+  var lab=bad?'교체 시기 지남':soon?'곧 교체':'정상';
+  var sc=Math.min(rk===null?1e9:rk/150, rd===null?1e9:rd);
+  return{k:bad?'bad':soon?'soon':'ok',score:bad?-2:sc,label:lab,lines:lines,rk:rk,rd:rd};
+}
+function cycle(it){var a=[];if(it.km)a.push(nf(it.km)+'km');if(it.mo)a.push(it.mo+'개월');return a.join(' / ')}
+
+function costTxt(id){var h=S.hist.filter(function(x){return x.id===id}).pop();if(!h)return '';return '<br>💰 '+(h.cost?won(h.cost):'0원')+(h.memo?' · '+h.memo:'')}
+function renderItems(){var lastG='';
+  var list=ITEMS.map(function(it){return{it:it,s:status(it)}});
+  var ord={bad:0,unk:1,soon:2,ok:3};
+  
+  $('items').innerHTML='<div class="tip">🔧 정비비 누적 <b>'+won(S.hist.reduce(function(s,x){return s+x.cost},0))+'</b></div>'+list.map(function(o){
+    var it=o.it,s=o.s,extra='';
+    if(s.rk!==null&&s.rk!==undefined&&s.k!=='unk')extra=s.rk<0?' · '+nf(-s.rk)+'km 초과':' · '+nf(s.rk)+'km 남음';
+    var h=(GR[it.id]!==lastG)?'<div class="gh">'+GR[it.id]+'</div>':'';lastG=GR[it.id];
+    return h+'<div class="item '+s.k+'"><div class="row"><div class="name"><span class="ic">'+(ICON[it.id]||'🔧')+'</span>'+it.n+'</div><span class="badge">'+s.label+'</span></div>'
+    +'<div class="note">'+it.t+'</div><div class="meta">'+s.lines.join('<br>')+extra+costTxt(it.id)+'</div>'
+    +'<button class="act" data-id="'+it.id+'">완료 기록</button></div>';
+  }).join('');
+  [].forEach.call(document.querySelectorAll('.act'),function(b){b.onclick=function(){openDlg(b.dataset.id)}});
+}
+
+var cur=null;
+function openDlg(id){cur=id;var it=ITEMS.filter(function(x){return x.id===id})[0];
+  $('dtitle').textContent=it.n+' 완료 기록';$('ddate').value=today();$('dkm').value=S.km;$('dcost').value='';$('dmemo').value='';$('dlg').showModal()}
+$('dcancel').onclick=function(){$('dlg').close()};
+$('dsave').onclick=function(){
+  var km=parseInt($('dkm').value.replace(/\D/g,''),10);if(!km||!$('ddate').value)return;
+  S.svc[cur]={km:km,date:$('ddate').value};
+  S.hist.push({id:cur,km:km,date:$('ddate').value,cost:+$('dcost').value||0,memo:$('dmemo').value});
+  if(km>S.km){S.km=km;$('km').value=S.km}
+  save();$('dlg').close();renderItems()};
+
+$('km').onchange=function(){var v=parseInt(this.value.replace(/\D/g,''),10);if(v){S.km=v;save();renderItems()}};
+
+function tab(n){$('p1').className=n==1?'':'hide';$('p2').className=n==2?'':'hide';$('t1').className=n==1?'on':'';$('t2').className=n==2?'on':'';if(n==2)renderFuel()}
+$('t1').onclick=function(){tab(1)};$('t2').onclick=function(){tab(2)};
+
+$('ftype').onchange=function(){var e=this.value==='e';$('qlabel').textContent=e?'충전량 (kWh)':'주유량 (L)';$('fullw').style.display=e?'none':''};
+$('fadd').onclick=function(){
+  var km=parseInt($('fkm').value.replace(/\D/g,''),10),q=parseFloat($('fq').value),c=parseInt($('fcost').value.replace(/\D/g,''),10)||0;
+  if(!km||!q||!$('fdate').value)return;
+  S.fuel.push({t:$('ftype').value,d:$('fdate').value,km:km,q:q,c:c,full:$('ffull').value==='1'});
+  if(km>S.km){S.km=km;$('km').value=km}
+  $('fkm').value='';$('fq').value='';$('fcost').value='';save();renderFuel();renderItems()};
+
+function renderFuel(){
+  var F=S.fuel.slice().sort(function(a,b){return a.km-b.km}),g=F.filter(function(x){return x.t==='g'&&x.km>0}),e=F.filter(function(x){return x.t==='e'});
+  var lastFull=null,acc=0,dist=0,lit=0,lastEff=null;
+  S.fuel.forEach(function(x){if(x.t==='g'&&x.trip&&x.full){dist+=x.trip;lit+=x.q;lastEff=x.trip/x.q}});
+  g.forEach(function(x){
+    if(lastFull!==null){acc+=x.q;if(x.full){var d=x.km-lastFull;if(d>0&&acc>0){lastEff=d/acc;dist+=d;lit+=acc}acc=0;lastFull=x.km}}
+    else if(x.full){lastFull=x.km;acc=0}
+  });
+  var ym=today().slice(0,7),mc=F.filter(function(x){return x.d.slice(0,7)===ym}).reduce(function(s,x){return s+x.c},0);
+  var gc=F.filter(function(x){return x.t==='g'}).reduce(function(s,x){return s+x.c},0),ec=e.reduce(function(s,x){return s+x.c},0),ek=e.reduce(function(s,x){return s+x.q},0);
+  $('stats').innerHTML=
+   st(lit?(dist/lit).toFixed(1)+' km/L':'-','평균 연비')+st(lastEff?lastEff.toFixed(1)+' km/L':'-','최근 연비')
+   +st(won(mc),'이번 달 비용')+st(won(gc+ec),'누적 비용 (주유 '+won(gc)+' / 충전 '+won(ec)+')');
+  $('flog').innerHTML=F.length?F.slice().reverse().map(function(x){
+    var i=S.fuel.indexOf(F[F.length-1-F.slice().reverse().indexOf(x)]);
+    return '<div class="log"><div><b>'+(x.t==='g'?'주유 ':'충전 ')+x.q+(x.t==='g'?'L':'kWh')+'</b><div class="meta">'+x.d+(x.km?' · '+nf(x.km)+'km':' · 계기판 km 미기록')+(x.t==='g'&&!x.full?' · 가득 아님':'')+'</div></div><div>'+(x.c?won(x.c):'')+' <button class="x" data-i="'+S.fuel.indexOf(x)+'">×</button></div></div>'}).join(''):'<div class="meta">아직 기록이 없어요. 위에서 첫 주유나 충전을 입력해보세요.</div>';
+  [].forEach.call(document.querySelectorAll('.x'),function(b){b.onclick=function(){S.fuel.splice(+b.dataset.i,1);save();renderFuel()}});
+}
+function st(a,b){return '<div class="stat"><b>'+a+'</b><span>'+b+'</span></div>'}
+
+function renderContracts(){
+ var C=[{n:'K워런티',ic:'🛡️',s:'2026-11-02',e:'2027-11-02'},{n:'자동차보험',ic:'🚘',s:'2026-11-02',e:'2027-11-02'}],now=new Date();
+ $('contracts').innerHTML='<div class="gh" style="margin-top:6px">📅 보증·보험</div>'+C.map(function(c){
+  var s=new Date(c.s),e=new Date(c.e),left=Math.ceil((e-now)/864e5),p=Math.max(0,Math.min(100,(now-s)/(e-s)*100)),k=left<0?'bad':left<=30?'soon':'ok';
+  return '<div class="item '+k+'"><div class="row"><div class="name"><span class="ic">'+c.ic+'</span>'+c.n+'</div><span class="badge">'+(left<0?'만료':'D-'+left)+'</span></div><div class="pg"><i style="width:'+p+'%"></i></div><div class="meta">'+c.s.replace(/-/g,'.')+' ~ '+c.e.replace(/-/g,'.')+' (1년)</div></div>'}).join('')}
+load();$('km').value=S.km;$('fdate').value=today();renderItems();renderContracts();
+</script>
+</body>
+</html>
